@@ -1,7 +1,10 @@
 import streamlit as st
+from dotenv import load_dotenv
 import time
 from core.orchestrator import Orchestrator
 from engine import UnreadablePDFError
+
+load_dotenv()
 
 # Page config
 st.set_page_config(

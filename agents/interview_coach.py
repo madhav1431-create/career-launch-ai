@@ -1,14 +1,15 @@
 import json
 
-from groq import Groq
-
 from agents.base_agent import BaseAgent
 
 
 class InterviewCoachAgent(BaseAgent):
     def __init__(self, *, api_key=""):
         super().__init__("Interview Coach Agent")
-        self.client = Groq(api_key=api_key, timeout=12.0, max_retries=0) if api_key else None
+        self.client = None
+        if api_key:
+            from groq import Groq
+            self.client = Groq(api_key=api_key, timeout=12.0, max_retries=0)
 
     def run(self, state: dict):
         if self.client is None:

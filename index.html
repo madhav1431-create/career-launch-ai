@@ -58,7 +58,13 @@
   .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 1.75rem 1.35rem; }
   .brand { display: flex; align-items: center; gap: .65rem; font-size: 1.12rem; font-weight: 780; letter-spacing: -.04em; }
   .brand-mark { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 10px; background: var(--hero); color: #d5fff4; font-size: .82rem; letter-spacing: -.03em; }
-  .review-form { display: grid; gap: 1rem; margin-top: 2rem; }
+  .review-form { display: grid; gap: .9rem; margin-top: 1rem; }
+  .uploads { margin-top: 1.4rem; }
+  .uploads summary { font-weight: 700; color: var(--accent); cursor: pointer; }
+  .uploads summary::marker { font-size: .8rem; }
+  .uploads[open] summary { color: var(--ink); }
+  .uploads .hint { line-height: 1.45; }
+  #resetDemo { margin-top: 1rem; font-size: .86rem; }
   .field { display: grid; gap: .35rem; min-width: 0; }
   .field label { font-weight: 700; font-size: .88rem; }
   .muted, .hint { color: var(--muted); }
@@ -167,6 +173,23 @@
   .confirmation-choice { display: inline-flex; align-items: center; gap: .4rem; margin-top: .5rem; font-size: .85rem; }
   .confirmation-choice input { accent-color: var(--accent); }
   .role-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+  .openings-prompt { margin-top: .8rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .openings-prompt p { font-size: .9rem; color: var(--muted); }
+  .opening-filters { display: grid; grid-template-columns: 1fr 1fr auto; gap: .75rem; align-items: end; }
+  .opening-feed { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .82rem; }
+  .opening-card { display: flex; flex-direction: column; gap: .65rem; }
+  .opening-card > * + * { margin-top: 0; }
+  .opening-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem; }
+  .opening-company { font-weight: 700; color: var(--accent); font-size: .9rem; }
+  .opening-card h3 { font-size: 1.16rem; line-height: 1.3; }
+  .opening-meta { font-size: .85rem; color: var(--muted); }
+  .opening-match { font-size: .85rem; display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; }
+  .opening-match .badge { margin: 0; color: var(--accent); font-weight: 650; }
+  .opening-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: auto !important; padding-top: .65rem; border-top: 1px solid var(--border); }
+  .opening-links .button { text-decoration: none; }
+  .opening-empty { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.3rem; background: var(--surface); }
+  #openingStatus { margin-bottom: .9rem; }
+  #moreOpenings { margin-top: 1rem; }
   .print-only { display: none; }
 
   @media (max-width: 740px) {
@@ -182,6 +205,8 @@
     .jobs-prompt, .job-summary { display: block; }
     .jobs-prompt .text-button { margin-top: .35rem; }
     .search-settings { grid-template-columns: 1fr; }
+    .opening-filters { grid-template-columns: 1fr; }
+    .openings-prompt { align-items: flex-start; flex-direction: column; }
   }
 
   @media print {
@@ -195,6 +220,8 @@
     .coverage p { color: var(--muted); }
     .card, .coverage { break-inside: avoid; }
     .search-settings, .compare-control, .confirmation-choice { display: none; }
+    .opening-filters, .openings-prompt { display: none; }
+    #results > #openings { display: none !important; }
     .table-scroll { overflow: visible; }
     .comparison-table, .evidence-table { min-width: 0; }
     .job-table { font-size: .72rem; }
@@ -207,26 +234,27 @@
   <aside class="sidebar">
     <div class="brand"><span class="brand-mark" aria-hidden="true">CL</span> CareerLaunch AI</div>
 
-    <form class="review-form" id="reviewForm">
-      <h2 id="newAnalysis" hidden>New analysis</h2>
+    <details class="uploads" id="uploads" open>
+    <summary>Use your own resume &amp; job description</summary>
+    <form class="review-form" id="reviewForm" method="post" enctype="multipart/form-data">
       <div class="field">
         <label for="resumeInput">Resume PDF</label>
         <input id="resumeInput" name="resume" type="file" accept=".pdf,application/pdf" required aria-describedby="resumeHint">
-        <p class="hint" id="resumeHint">Use a PDF with selectable text.</p>
+        <p class="hint" id="resumeHint">Use a PDF with selectable text. Up to 8 MB and 20 pages per file.</p>
       </div>
       <div class="field">
         <label for="roleSelect">Target role</label>
         <select id="roleSelect" name="target_role">
           <option>Data Scientist</option>
           <option>ML Engineer</option>
-          <option>Data Analyst</option>
+          <option selected>Data Analyst</option>
           <option>Backend Developer</option>
           <option>AI Engineer</option>
           <option>Frontend Developer</option>
         </select>
       </div>
       <div class="field">
-        <label for="descriptionMode">Requirements</label>
+        <label for="descriptionMode">Job description</label>
         <select id="descriptionMode">
           <option value="role">Use the role checklist</option>
           <option value="paste">Paste a job description</option>
@@ -235,27 +263,31 @@
       </div>
       <div class="field" id="jdPaste" hidden>
         <label for="jdText">Job description</label>
-        <textarea id="jdText" name="jd_text"></textarea>
+        <textarea id="jdText" name="jd_text" maxlength="16000"></textarea>
       </div>
       <div class="field" id="jdUpload" hidden>
         <label for="jdFile">Job description PDF</label>
         <input id="jdFile" name="jd_file" type="file" accept=".pdf,application/pdf">
       </div>
       <button id="analyze" class="button primary" type="submit">Review detected skills</button>
+      <p id="browserPrivacy" class="hint" hidden>Your files stay in this browser. The first review downloads the analysis tools.</p>
       <p id="requestError" class="form-error" role="alert" hidden></p>
     </form>
+    </details>
+    <button class="text-button" id="resetDemo" type="button" hidden>Clear files and show sample</button>
 
     <nav id="resultNav" class="navigation" aria-label="Analysis results" hidden>
       <button class="nav-button" type="button" data-section="overview" aria-controls="overview">Overview</button>
       <button class="nav-button" type="button" data-section="skills" aria-controls="skills">Skill evidence</button>
       <button class="nav-button" type="button" data-section="jobs" aria-controls="jobs">Jobs to explore</button>
+      <button class="nav-button" type="button" data-section="openings" aria-controls="openings">Job openings</button>
       <button class="nav-button" type="button" data-section="hiring" aria-controls="hiring">Hiring simulation</button>
       <button class="nav-button" type="button" data-section="learning" aria-controls="learning">Learning plan</button>
       <button class="nav-button" type="button" data-section="projects" aria-controls="projects">Projects and certifications</button>
       <button class="nav-button" type="button" data-section="interview" aria-controls="interview">Interview prep</button>
       <button class="nav-button" type="button" data-section="workflow" aria-controls="workflow">Agent workflow</button>
     </nav>
-    <p id="demoRepository" class="demo-repo hint" hidden><a href="https://github.com/madhav1431-create/career-launch-ai">Set up your own analysis on GitHub</a></p>
+    <p id="demoRepository" class="demo-repo hint" hidden><a href="https://github.com/madhav1431-create/career-launch-ai">View project on GitHub</a></p>
   </aside>
 
   <main id="main">
@@ -272,7 +304,7 @@
 
     <div id="welcome" class="welcome">
       <h2>See where your resume fits</h2>
-      <p>Review and correct detected skills before scoring. Then compare your resume with a role or job description and get a plan for the gaps.</p>
+      <p>Check your skills against a job description, find openings that mention them, and plan what to learn next.</p>
       <div class="demo-action">
         <button class="button" id="tryDemo" type="button">Try demo</button>
         <span class="hint">Uses a synthetic resume</span>
@@ -332,6 +364,10 @@
           <p id="jobsSummary"></p>
           <button class="text-button" type="button" data-section="jobs">Compare job fit</button>
         </div>
+        <div class="openings-prompt">
+          <div><h2>Find job openings</h2><p>Explore employer listings that mention your reviewed skills.</p></div>
+          <button class="button primary" type="button" data-section="openings">Browse job openings</button>
+        </div>
         <div id="priorityGaps" class="section-gap" hidden>
           <h2 class="compact-heading">Top gaps to work on</h2>
           <div id="gapCards" class="grid gap-grid"></div>
@@ -383,7 +419,7 @@
           <div id="jobComparison"></div>
         </div>
         <div class="card">
-          <h2>Explore openings</h2>
+          <h2>Search by role title</h2>
           <div class="search-settings">
             <div class="field">
               <label for="jobLocation">Where do you want to work?</label>
@@ -399,6 +435,32 @@
           <div id="jobRequiredEvidence" class="stack"></div>
           <div id="jobPreferredEvidence" class="stack"></div>
         </div>
+      </section>
+
+      <section id="openings" class="card-stack" aria-label="Job openings" hidden>
+        <div class="card">
+          <h2>Openings that mention your skills</h2>
+          <p class="hint">Listings with more of your reviewed skills appear first. The count includes optional skills. Check experience, location and work authorization in the full listing before applying.</p>
+          <div class="opening-filters">
+            <div class="field">
+              <label for="openingSearch">Role or company</label>
+              <input type="text" id="openingSearch" maxlength="120" placeholder="Search these listings">
+            </div>
+            <div class="field">
+              <label for="openingLocation">Location or remote</label>
+              <input type="text" id="openingLocation" maxlength="120" placeholder="City, country, or remote">
+            </div>
+            <button type="button" class="button" id="refreshOpenings">Refresh openings</button>
+          </div>
+          <div class="opening-feed">
+            <p id="openingSources"></p>
+            <p id="openingUpdated"></p>
+          </div>
+        </div>
+        <p id="openingStatus" class="hint" role="status"></p>
+        <div id="openingEmpty" class="opening-empty" hidden></div>
+        <div id="openingCards" class="grid"></div>
+        <button type="button" class="button" id="moreOpenings" hidden>Show more openings</button>
       </section>
 
       <section id="hiring" aria-label="Hiring simulation" hidden>
@@ -492,6 +554,11 @@
   const byId = id => document.getElementById(id);
   const form = byId('reviewForm');
   const staticDemo = byId('staticDemoData');
+  let analysisWorker;
+  if (staticDemo) {
+    byId('browserPrivacy').hidden = false;
+    if (window.matchMedia('(max-width: 740px)').matches) byId('uploads').open = false;
+  }
   const sections = document.querySelectorAll('#results > section');
   const navigation = document.querySelectorAll('.nav-button');
   const stageTitles = {
@@ -514,6 +581,9 @@
     java: 'Java', r: 'R', go: 'Go', mlops: 'MLOps', nlp: 'NLP',
     aws: 'AWS', pytorch: 'PyTorch', github: 'GitHub', excel: 'Excel',
     'power bi': 'Power BI', git: 'Git', pandas: 'Pandas', numpy: 'NumPy',
+    api: 'API', 'rest api': 'REST API', 'ci/cd': 'CI/CD', postgresql: 'PostgreSQL',
+    gcp: 'GCP', fastapi: 'FastAPI', tensorflow: 'TensorFlow', opencv: 'OpenCV',
+    mongodb: 'MongoDB', mysql: 'MySQL', 'scikit-learn': 'scikit-learn',
   };
   let busy = false;
   let reviewDraft = null;
@@ -521,6 +591,9 @@
   let activeSection = 'overview';
   let jobGuidance = null;
   const comparedRoles = new Set();
+  let openingSkills = [];
+  let openings = { status: 'idle', jobs: [], sources: [], unavailable: [], fetched_at: null };
+  let openingLimit = 8;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -572,6 +645,7 @@
       else button.removeAttribute('aria-current');
     }
     showHeading(section.getAttribute('aria-label'), focus);
+    if (id === 'openings') ensureOpenings();
   }
 
   function showHeading(title, focus = true) {
@@ -583,7 +657,8 @@
   }
 
   function showView(view) {
-    form.hidden = Boolean(staticDemo) || view === 'review';
+    byId('uploads').hidden = view === 'review';
+    byId('resetDemo').hidden = !staticDemo || view !== 'results' || !byId('resumeInput').files.length;
     byId('demoRepository').hidden = !staticDemo;
     byId('tryDemo').hidden = Boolean(staticDemo);
     byId('welcome').hidden = view !== 'welcome';
@@ -591,7 +666,6 @@
     byId('results').hidden = view !== 'results';
     byId('resultNav').hidden = view !== 'results';
     byId('report').hidden = view !== 'results';
-    byId('newAnalysis').hidden = view !== 'results';
   }
 
   for (const button of document.querySelectorAll('[data-section]')) {
@@ -612,6 +686,9 @@
   }
 
   byId('descriptionMode').addEventListener('change', syncDescriptionMode);
+  byId('resumeInput').addEventListener('change', () => {
+    if (staticDemo && hasResults) byId('resetDemo').hidden = false;
+  });
   syncDescriptionMode();
 
   form.addEventListener('submit', event => {
@@ -623,6 +700,13 @@
   });
   byId('tryDemo').addEventListener('click', () => {
     sendRequest('/demo', null, 'Loading the sample analysis…', null, completeAnalysis);
+  });
+  byId('resetDemo').addEventListener('click', () => {
+    form.reset();
+    syncDescriptionMode();
+    byId('jobLocation').value = '';
+    byId('requestError').hidden = true;
+    completeAnalysis(JSON.parse(staticDemo.textContent));
   });
   byId('scoreReviewed').addEventListener('click', () => {
     const { upload, resume, requirements } = reviewDraft;
@@ -636,6 +720,7 @@
     sendRequest('/analyze', upload, 'Scoring the reviewed skills…', byId('reviewError'), completeAnalysis);
   });
   byId('cancelReview').addEventListener('click', () => {
+    releaseWorker();
     reviewDraft = null;
     showView(hasResults ? 'results' : 'welcome');
     byId('status').textContent = hasResults ? 'Previous analysis' : 'Ready to review';
@@ -664,12 +749,57 @@
     event.currentTarget.setAttribute('aria-pressed', String(dark));
   });
   byId('jobLocation').addEventListener('input', refreshJobSearchLinks);
+  for (const id of ['openingSearch', 'openingLocation']) {
+    byId(id).addEventListener('input', () => {
+      openingLimit = 8;
+      renderOpenings();
+    });
+  }
+  byId('refreshOpenings').addEventListener('click', loadOpenings);
+  byId('moreOpenings').addEventListener('click', () => {
+    openingLimit += 8;
+    renderOpenings();
+  });
 
   function setBusy(value) {
     busy = value;
-    for (const id of ['analyze', 'tryDemo', 'scoreReviewed', 'cancelReview']) byId(id).disabled = value;
+    for (const id of ['analyze', 'tryDemo', 'scoreReviewed', 'cancelReview', 'resetDemo']) byId(id).disabled = value;
     form.inert = value;
     byId('skillReview').inert = value;
+  }
+
+  function releaseWorker() {
+    analysisWorker?.terminate();
+    analysisWorker = null;
+  }
+
+  function analyzeInBrowser(body) {
+    const review = body.get('review');
+    const input = Object.fromEntries(body);
+    for (const file of [input.resume, input.jd_file]) {
+      if (file && file.size > 8 * 1024 * 1024) return { error: 'Use PDFs of 8 MB or smaller.' };
+    }
+    if (!review) {
+      releaseWorker();
+      byId('status').textContent = 'Starting private analysis in your browser…';
+      byId('analyze').textContent = 'Reading your files…';
+    }
+    return new Promise(resolve => {
+      if (review && !analysisWorker) {
+        resolve({ error: 'Please select Back to uploads and review the files again.' });
+        return;
+      }
+      analysisWorker ??= new Worker('analysis-worker.js', { type: 'module' });
+      const finish = data => {
+        clearTimeout(timer);
+        if (data.failed || (!review && !data.success) || (review && data.success)) releaseWorker();
+        resolve(data);
+      };
+      const timer = setTimeout(() => finish({ failed: true, error: 'Analysis timed out. Try a smaller text-based PDF or check your connection.' }), 90000);
+      analysisWorker.onerror = () => finish({ failed: true, error: 'Could not start analysis. Refresh and try a recent browser.' });
+      analysisWorker.onmessage = event => finish(event.data);
+      analysisWorker.postMessage(review ? { review } : input);
+    });
   }
 
   async function sendRequest(path, body, progress, errorTarget, onSuccess) {
@@ -679,9 +809,9 @@
     byId('status').textContent = progress;
 
     try {
-      const response = await fetch(path, { method: 'POST', body });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data?.success) {
+      const response = staticDemo ? null : await fetch(path, { method: 'POST', body });
+      const data = staticDemo ? await analyzeInBrowser(body) : await response.json().catch(() => null);
+      if (response?.ok === false || !data?.success) {
         showRequestError(errorTarget, data?.error || 'The server could not complete the request. Try again.');
         return;
       }
@@ -689,6 +819,7 @@
     } catch {
       showRequestError(errorTarget, 'Could not load the request. Check your connection and try again.');
     } finally {
+      byId('analyze').textContent = 'Review detected skills';
       setBusy(false);
     }
   }
@@ -782,10 +913,14 @@
     hasResults = true;
     reviewDraft = null;
     showView('results');
-    byId('status').textContent = staticDemo ? 'Interactive synthetic demo'
-      : data.demo ? 'Demo analysis complete'
+    byId('status').textContent = data.demo ? 'Sample report · Fictional resume'
+      : staticDemo ? 'Analysis complete · Files processed in this browser'
       : 'Analysis complete';
-    selectSection('overview', !staticDemo);
+    byId('resetDemo').hidden = !staticDemo || data.demo;
+    byId('reviewResumeSkills').replaceChildren();
+    byId('reviewJobSkills').replaceChildren();
+    if (!data.demo && window.matchMedia('(max-width: 740px)').matches) byId('uploads').open = false;
+    selectSection('overview', !staticDemo || !data.demo);
   }
 
   function renderResults(data) {
@@ -806,7 +941,7 @@
     byId('profileOverview').textContent = data.overview || 'Profile overview unavailable.';
     byId('strategyText').textContent = data.career_strategy || 'Career strategy unavailable.';
     byId('printSummary').textContent = sourceText + ' · Required skill coverage ' + percentage;
-    byId('workflowTitle').textContent = staticDemo ? 'Recorded demo run' : 'Analysis log';
+    byId('workflowTitle').textContent = staticDemo && data.demo ? 'Recorded demo run' : 'Analysis log';
 
     const steps = records(data.roadmap).filter(step => typeof step.skill === 'string' && Number.isFinite(step.weeks));
     renderPriorityGaps(data, steps);
@@ -818,6 +953,183 @@
     renderQuestions(data.interview_questions);
     renderLog(data.agent_logs);
     renderJobs(data.job_guidance);
+    updateOpeningSkills(data.resume_skills);
+  }
+
+  function updateOpeningSkills(skills) {
+    openingSkills = strings(skills);
+    byId('openingSearch').value = '';
+    byId('openingLocation').value = '';
+    openingLimit = 8;
+    renderOpenings();
+  }
+
+  function ensureOpenings() {
+    if (openings.status === 'idle') loadOpenings();
+    else renderOpenings();
+  }
+
+  async function loadOpenings() {
+    if (openings.status === 'loading') return;
+    openings.status = 'loading';
+    byId('refreshOpenings').disabled = true;
+    renderOpenings();
+    try {
+      const response = await fetch(staticDemo ? 'openings.json' : '/openings', {
+        cache: 'no-cache', signal: AbortSignal.timeout(35000),
+      });
+      if (!response.ok) throw new Error('Feed unavailable');
+      const data = await response.json();
+      const fetchedAt = Date.parse(data.fetched_at);
+      if (!Array.isArray(data.jobs) || !Number.isFinite(fetchedAt) || fetchedAt > Date.now() + 300000) {
+        throw new Error('Invalid openings feed');
+      }
+      openings = {
+        status: 'ready',
+        fetched_at: data.fetched_at,
+        sources: strings(data.sources),
+        unavailable: strings(data.unavailable),
+        jobs: data.jobs.map(validOpening).filter(Boolean),
+      };
+      openingLimit = 8;
+    } catch {
+      openings = { status: 'error', jobs: [], sources: [], unavailable: [], fetched_at: null };
+    } finally {
+      byId('refreshOpenings').disabled = false;
+      renderOpenings();
+    }
+  }
+
+  function validOpening(job) {
+    if (!job || typeof job.title !== 'string' || !job.title.trim()
+      || typeof job.company !== 'string' || !job.company.trim()) return null;
+    try {
+      const listing = new URL(job.job_url);
+      const application = new URL(job.apply_url);
+      const trusted = url => url.protocol === 'https:' && url.hostname === 'jobs.ashbyhq.com'
+        && !url.port && !url.username && !url.password && !url.search && !url.hash;
+      const path = /^\/[a-z0-9_-]+\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+      if (!trusted(listing) || !trusted(application) || !path.test(listing.pathname)
+        || application.pathname !== listing.pathname + '/application') return null;
+      return {
+        ...job,
+        job_url: listing.href,
+        apply_url: application.href,
+        skills: Array.from(new Set(strings(job.skills).map(skill => skill.toLowerCase().trim()))),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function rankedOpenings(jobs, skills, search, location) {
+    const reviewed = new Set(skills);
+    const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const places = location.toLowerCase().trim().split(/[\s,]+/).filter(Boolean);
+    return jobs.map(job => ({
+      ...job,
+      matched: job.skills.filter(skill => reviewed.has(skill)),
+      other: job.skills.filter(skill => !reviewed.has(skill)),
+    })).filter(job => job.matched.length
+      && terms.every(term => (job.title + ' ' + job.company).toLowerCase().includes(term))
+      && places.every(term => [job.location, job.workplace].join(' ').toLowerCase().includes(term)))
+      .sort((left, right) => right.matched.length - left.matched.length
+        || right.matched.length / right.skills.length - left.matched.length / left.skills.length
+        || (Date.parse(right.published_at) || 0) - (Date.parse(left.published_at) || 0)
+        || left.title.localeCompare(right.title)
+        || left.company.localeCompare(right.company));
+  }
+
+  function renderOpenings() {
+    byId('openingCards').replaceChildren();
+    byId('moreOpenings').hidden = true;
+    byId('openingEmpty').hidden = true;
+    byId('openingSources').textContent = '';
+    byId('openingUpdated').replaceChildren();
+    if (openings.status === 'idle') {
+      byId('openingStatus').textContent = 'Open the Job openings tab to load employer listings.';
+      return;
+    }
+    if (openings.status === 'loading') {
+      byId('openingStatus').textContent = 'Loading employer listings…';
+      return;
+    }
+    if (openings.status === 'error') {
+      showOpeningsEmpty('Openings could not be loaded. Use Refresh openings to try again.');
+      return;
+    }
+
+    const refreshed = new Date(openings.fetched_at);
+    const time = element('time', null, refreshed.toLocaleString());
+    time.dateTime = openings.fetched_at;
+    byId('openingUpdated').append(document.createTextNode('Last refreshed '), time);
+    byId('openingSources').textContent = openings.sources.length + ' employer boards via Ashby'
+      + (openings.unavailable.length ? ' · ' + openings.unavailable.length + ' boards unavailable' : '');
+    if (Date.now() - refreshed.getTime() > 48 * 60 * 60 * 1000) {
+      showOpeningsEmpty('This feed is over 48 hours old. Refresh to check for newer openings.');
+      return;
+    }
+    if (!openings.jobs.length) {
+      showOpeningsEmpty('No openings are available in the current feed. Check again later.');
+      return;
+    }
+    if (!openingSkills.length) {
+      showOpeningsEmpty('Review your resume skills to see openings that mention them.');
+      return;
+    }
+    const jobs = rankedOpenings(openings.jobs, openingSkills, byId('openingSearch').value, byId('openingLocation').value);
+    if (!jobs.length) {
+      const filtered = byId('openingSearch').value.trim() || byId('openingLocation').value.trim();
+      showOpeningsEmpty(filtered
+        ? 'No openings match these filters and your reviewed skills. Try another role or location.'
+        : 'No openings in this feed mention your reviewed skills. Check again later or review your skills.');
+      return;
+    }
+    const visible = jobs.slice(0, openingLimit);
+    byId('openingStatus').textContent = 'Showing ' + visible.length + ' of ' + jobs.length
+      + ' openings that mention your skills'
+      + (openings.unavailable.length ? '. Results cover the employer boards available at the last refresh.' : '.');
+    byId('openingCards').replaceChildren(...visible.map(openingCard));
+    byId('moreOpenings').hidden = jobs.length <= openingLimit;
+  }
+
+  function showOpeningsEmpty(message) {
+    byId('openingStatus').textContent = 'No openings to display';
+    byId('openingEmpty').textContent = message;
+    byId('openingEmpty').hidden = false;
+  }
+
+  function openingCard(job) {
+    const card = element('article', 'card opening-card');
+    const metadata = [job.location, job.workplace, job.employment_type]
+      .filter(value => typeof value === 'string' && value.trim());
+    const header = element('div', 'opening-header');
+    header.append(element('p', 'opening-company', job.company));
+    const published = new Date(job.published_at);
+    if (job.published_at && Number.isFinite(published.getTime())) {
+      const date = element('time', 'opening-meta', 'Posted ' + published.toLocaleDateString(undefined, { dateStyle: 'medium' }));
+      date.dateTime = published.toISOString();
+      header.append(date);
+    }
+    const matches = element('div', 'opening-match');
+    matches.append(element('strong', null, job.matched.length + ' of ' + job.skills.length + ' skills matched'),
+      ...job.matched.map(skill => element('span', 'badge', displaySkill(skill))));
+    card.append(
+      header,
+      element('h3', null, job.title),
+      element('p', 'opening-meta', metadata.join(' · ') || 'Check the listing for location and work arrangement'),
+      matches,
+    );
+    if (job.other.length) card.append(element('p', 'hint', 'Other skills mentioned · ' + job.other.map(displaySkill).join(', ')));
+    const links = element('div', 'opening-links');
+    const apply = externalLink('Apply on employer site', job.apply_url);
+    apply.className = 'button primary';
+    const listing = externalLink('View listing', job.job_url);
+    apply.setAttribute('aria-label', 'Apply on employer site for ' + job.title + ' at ' + job.company);
+    listing.setAttribute('aria-label', 'View listing for ' + job.title + ' at ' + job.company);
+    links.append(apply, listing);
+    card.append(links);
+    return card;
   }
 
   function renderJobs(guidance) {

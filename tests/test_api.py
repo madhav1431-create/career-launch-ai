@@ -140,12 +140,18 @@ class AnalysisRoutesTest(TestCase):
         review["preferred_skills"] = ["not a canonical skill"]
         self.assertEqual(self.submit(review=json.dumps(review)).status_code, 400)
 
-    def test_static_export_contains_only_the_synthetic_analysis(self):
+    @patch("scripts.build_demo.fetch_openings")
+    @patch("scripts.build_demo.build_browser_bundle")
+    def test_static_export_keeps_public_openings_separate_from_the_sample(self, bundle, fetch):
+        fetch.return_value = {"sources": ["example"], "unavailable": [], "jobs": [{"title": "Engineer"}]}
         with TemporaryDirectory() as folder:
             output_dir = Path(folder)
             build_demo(output_dir)
-            self.assertEqual([path.name for path in output_dir.iterdir()], ["index.html"])
+            bundle.assert_called_once_with(output_dir)
+            self.assertEqual(json.loads((output_dir / "openings.json").read_text()), fetch.return_value)
             html = (output_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn("worker-src 'self'", html)
+        self.assertIn("form-action 'none'", html)
         payload = re.search(r'<script type="application/json" id="staticDemoData">(.*?)</script>', html)
         self.assertIsNotNone(payload)
         result = json.loads(payload[1])

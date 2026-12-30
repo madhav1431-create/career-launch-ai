@@ -1,8 +1,6 @@
 import os
 from copy import deepcopy
 
-from dotenv import load_dotenv
-
 from agents.resume_agent import ResumeAgent
 from agents.match_agent import MatchAgent
 from agents.skill_gap_agent import SkillGapAgent
@@ -15,9 +13,6 @@ from core.state import create_state
 from engine import classify_requirement_evidence, extract_text_from_pdf, get_role_skills
 
 
-load_dotenv()
-
-
 class Orchestrator:
     def __init__(self):
         self.resume_agent = ResumeAgent()
@@ -28,8 +23,12 @@ class Orchestrator:
         ]
 
     def preview(self, resume_path, jd_text, target_role):
+        text = extract_text_from_pdf(resume_path, preserve_case=True)
+        return self.preview_text(text, jd_text, target_role)
+
+    def preview_text(self, resume_text, jd_text, target_role):
         state = create_state()
-        state["resume_text"] = extract_text_from_pdf(resume_path, preserve_case=True)
+        state["resume_text"] = resume_text
         state["target_role"] = target_role
 
         if jd_text and jd_text.strip():

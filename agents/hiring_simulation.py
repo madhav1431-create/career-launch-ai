@@ -1,9 +1,6 @@
 import json
 import os
 
-from dotenv import load_dotenv
-from groq import Groq, GroqError
-
 from agents.base_agent import BaseAgent
 from engine import get_role_skills
 
@@ -38,14 +35,17 @@ class HiringSimulationAgent(BaseAgent):
 
     def __init__(self, enabled=True):
         super().__init__("Hiring Simulation Agent")
-        load_dotenv()
         api_key = os.getenv("GROQ_API_KEY", "").strip()
-        self.client = Groq(api_key=api_key, timeout=12, max_retries=0) if enabled and api_key else None
+        self.client = None
+        if enabled and api_key:
+            from groq import Groq
+            self.client = Groq(api_key=api_key, timeout=12, max_retries=0)
 
     def run(self, state: dict):
         review = self._build_review(state)
         review["source"] = "rules"
         if self.client and state["jd_skills"]:
+            from groq import GroqError
             try:
                 actions = self._suggest_actions(state, review)
             except (GroqError, ValueError, TypeError, AttributeError, IndexError):

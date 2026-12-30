@@ -1,9 +1,6 @@
 import re
 from collections import Counter
 
-import pdfplumber
-from pdfplumber.utils import cluster_objects
-
 MAX_PDF_PAGES = 20
 
 
@@ -247,6 +244,8 @@ def get_role_skills(target_role):
 
 def extract_text_from_pdf(file_path, *, preserve_case=False):
     """Extract text from a path or a seekable binary file."""
+    import pdfplumber
+
     try:
         with pdfplumber.open(file_path) as pdf:
             if len(pdf.pages) > MAX_PDF_PAGES:
@@ -263,6 +262,8 @@ def extract_text_from_pdf(file_path, *, preserve_case=False):
 
 
 def _read_pdf_page(page):
+    from pdfplumber.utils import cluster_objects
+
     rows = [
         sorted(row, key=lambda word: word["x0"])
         for row in cluster_objects(page.extract_words(), "top", tolerance=3)

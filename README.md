@@ -2,13 +2,22 @@
 
 [![Tests](https://github.com/madhav1431-create/career-launch-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/madhav1431-create/career-launch-ai/actions/workflows/tests.yml) [MIT License](LICENSE)
 
-CareerLaunch AI compares a resume with a target role, shows the evidence behind each skill match, and turns gaps into a learning plan and interview practice.
+CareerLaunch AI compares your resume with a job description, explains skill gaps and finds real openings with direct links to employers' application forms.
 
-[**Try live demo**](https://madhav1431-create.github.io/career-launch-ai/) to explore a fictional Data Analyst report in your browser. Run the app locally to review your own resume.
+[**Try live demo**](https://madhav1431-create.github.io/career-launch-ai/) with a fictional Data Analyst report or **use your own resume and job description**. On the public site, your files are processed in your browser.
 
 ![CareerLaunch AI dashboard showing skill coverage for the fictional Data Analyst demo](screenshots/dashboard.png)
 
 ## Try the dashboard
+
+1. Open **Use your own resume & job description** and choose a text-based resume PDF.
+2. Choose a target role. Upload the job description as a PDF, paste the text or use the role checklist.
+3. Select **Review detected skills**, confirm the evidence and choose **Score reviewed skills**.
+4. Use **Compare job fit** to review the target job or **Browse job openings** to find employers hiring for related skills. Filter by role, company, location or remote work.
+
+![Employer job cards with skill overlaps, job details and application links](screenshots/openings.png)
+
+### Run locally
 
 Install Python 3.11 or newer, then run these commands from a clone of this repository. A virtual environment is recommended.
 
@@ -18,8 +27,6 @@ python api.py
 ```
 
 Open [localhost:5000](http://127.0.0.1:5000) and select **Try demo** to analyze a [fictional resume](examples/demo_resume.pdf) against a [sample Data Analyst job](examples/demo_job_description.txt). The demo runs without credentials.
-
-To analyze your own resume, upload a text-based PDF and select a target role. You can paste or upload a job description, or use the built-in role checklist. Select **Review detected skills** to confirm or correct your resume skills and the job's required and preferred skills before generating your report.
 
 For optional Groq-generated coaching, copy `.env.example` to `.env` and set `GROQ_API_KEY`. The rule-based workflow also works when the provider is unavailable.
 
@@ -38,9 +45,21 @@ The seven stages share request-local state. Resume evidence feeds role matching 
 
 The job-fit view uses the same required and preferred skills you confirmed during review. It shows any quoted requirements for experience, education, location, or work authorization as items to check before applying. Role suggestions use built-in skill checklists. Read the requirements in each actual posting when you open the search results.
 
+### Job openings
+
+The dashboard reads [public Ashby postings](https://developers.ashbyhq.com/docs/public-job-posting-api) from [ten selected employer boards](core/openings.py). Each card links to the full listing and the employer's application form. You decide whether to apply and submit your application on the employer's site.
+
+- The feed includes up to 50 recently published technical openings per board with at least two recognized skills and a matching pair of listing and application links. Employers may close a job between refreshes.
+- Matching and filtering run in your browser. Listings need at least one skill you confirmed. More shared skills rank first, followed by the share of detected skills matched and listing date. These counts include optional skills and cannot establish eligibility.
+- The public site schedules a refresh every six hours. Flask fetches listings on demand and caches the public feed for 15 minutes. The dashboard shows the refresh time, flags unavailable boards and hides feeds older than 48 hours. Resume analysis works independently of the job feed.
+
 ### Upload handling
 
-PDFs are limited to 8 MB and 20 pages. The app processes each upload within its request and sends analysis responses with `Cache-Control: no-store`. With Groq enabled, the app sends the target role and structured skill context. The PDF and source lines stay in the application.
+PDFs are limited to 8 MB and 20 pages each. Job descriptions can contain up to 16,000 characters. Choose PDFs with selectable text.
+
+**Public site.** The first review loads [Pyodide](https://github.com/pyodide/pyodide/releases/tag/314.0.8) and [pypdf](https://pypdf.readthedocs.io/) from the same site. A browser worker runs the shared Python review and scoring code with AI disabled. Files, extracted text and skills stay in the browser. Choose **Clear files and show sample** to reset the report.
+
+**Local Flask app.** Flask reads PDFs with pdfplumber, processes each upload within its request and sends analysis responses with `Cache-Control: no-store`. The two PDF readers can extract text in different orders on complex layouts. Check the evidence before scoring. With Groq enabled, the app sends the target role and structured skill context. The PDF and source lines stay in the application.
 
 `python api.py` is for local development. To host the Flask app, serve `api:app` through a production WSGI server. The dashboard and API share an origin by default. Set `CAREERLAUNCH_ALLOWED_ORIGINS` to a comma-separated list only if you serve a separate frontend.
 
@@ -106,6 +125,14 @@ This is a small synthetic regression set. It exposed a missed â€œno exposure toâ
 
 ```bash
 python -m unittest discover -s tests -v
+```
+
+To check the public build with Chrome installed, run the following commands. Building downloads pinned browser dependencies and public listings. The browser test uses fictional PDFs and controlled job examples.
+
+```bash
+python -m pip install playwright==1.66.1
+python -m scripts.build_demo _site
+python -m tests.browser_smoke _site --channel chrome
 ```
 
 Built by [Madhav Mittal](https://github.com/madhav1431-create) for the Microsoft Agents League Hackathon. Released under the [MIT License](LICENSE).
