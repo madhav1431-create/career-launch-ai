@@ -2,12 +2,15 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from gzip import GzipFile
 from http.client import HTTPException
+from io import BytesIO
 import json
 import re
 from threading import Lock
 from time import monotonic
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+from zlib import error as CompressionError
 
 from engine import detect_skills
 
@@ -46,11 +49,25 @@ def _read_board(slug):
         "https://api.ashbyhq.com/posting-api/job-board/" + slug,
         headers={
             "Accept": "application/json",
+            "Accept-Encoding": "gzip",
             "User-Agent": "CareerLaunchAI/1.0 (+https://github.com/madhav1431-create/career-launch-ai)",
         },
     )
-    with build_opener(_NoRedirects).open(request, timeout=10) as response:
-        raw = response.read(MAX_RESPONSE + 1)
+    deadline = monotonic() + 10
+    with build_opener(_NoRedirects).open(request, timeout=5) as response:
+        raw = bytearray()
+        while len(raw) <= MAX_RESPONSE:
+            if monotonic() > deadline:
+                raise TimeoutError("Board took too long to download")
+            chunk = response.read1(64 * 1024)
+            if not chunk:
+                break
+            raw.extend(chunk)
+        if len(raw) > MAX_RESPONSE:
+            raise ValueError("Oversized jobs feed")
+        if response.headers.get("Content-Encoding", "").lower() == "gzip":
+            with GzipFile(fileobj=BytesIO(raw)) as stream:
+                raw = stream.read(MAX_RESPONSE + 1)
     if len(raw) > MAX_RESPONSE:
         raise ValueError("Oversized jobs feed")
     data = json.loads(raw)
@@ -116,7 +133,7 @@ def _opening(slug, post):
 def _board_jobs(slug):
     try:
         posts = _read_board(slug)
-    except (HTTPException, OSError, ValueError, RecursionError):
+    except (HTTPException, OSError, ValueError, RecursionError, EOFError, CompressionError):
         return None
     jobs = {}
     for post in posts[:500]:

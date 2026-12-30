@@ -1,3 +1,4 @@
+import gzip
 from io import BytesIO
 import json
 from unittest import TestCase
@@ -26,6 +27,12 @@ POST = {
 
 
 class OpeningsTest(TestCase):
+    @staticmethod
+    def response(data, encoding=""):
+        body = BytesIO(data)
+        body.headers = {"Content-Encoding": encoding}
+        return body
+
     def test_keeps_paired_employer_links_and_positive_skill_mentions_only(self):
         row = _opening("posthog", POST)
         self.assertEqual(row["company"], "PostHog")
@@ -75,15 +82,32 @@ class OpeningsTest(TestCase):
     @patch("core.openings.build_opener")
     def test_bounds_and_validates_board_data(self, opener):
         for invalid in (b"not json", b"[]", b'{"jobs":{}}', b" " * (MAX_RESPONSE + 1)):
-            opener.return_value.open.return_value = BytesIO(invalid)
+            opener.return_value.open.return_value = self.response(invalid)
             with self.assertRaises(ValueError):
                 _read_board("linear")
-        opener.return_value.open.return_value = BytesIO(json.dumps({"jobs": [POST]}).encode())
+        opener.return_value.open.return_value = self.response(json.dumps({"jobs": [POST]}).encode())
         self.assertEqual(_read_board("linear"), [POST])
         request = opener.return_value.open.call_args.args[0]
         self.assertEqual(request.get_method(), "GET")
         self.assertEqual(request.full_url, "https://api.ashbyhq.com/posting-api/job-board/linear")
         self.assertIsNone(request.data)
+
+    @patch("core.openings.build_opener")
+    def test_compressed_feed_enforces_the_limit_after_decompression(self, opener):
+        body = gzip.compress(json.dumps({"jobs": [POST]}).encode())
+        opener.return_value.open.return_value = self.response(body, "gzip")
+        self.assertEqual(_read_board("linear"), [POST])
+        body = gzip.compress(b" " * (MAX_RESPONSE + 1))
+        opener.return_value.open.return_value = self.response(body, "gzip")
+        with self.assertRaisesRegex(ValueError, "Oversized"):
+            _read_board("linear")
+
+    @patch("core.openings.monotonic", side_effect=[0, 11])
+    @patch("core.openings.build_opener")
+    def test_slow_download_has_a_deadline(self, opener, clock):
+        opener.return_value.open.return_value = self.response(b'{"jobs":[]}')
+        with self.assertRaises(TimeoutError):
+            _read_board("linear")
 
     @patch("core.openings.fetch_openings")
     @patch("api.openings_cache", new_callable=OpeningsCache)
