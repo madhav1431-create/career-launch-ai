@@ -4,14 +4,14 @@
 
 CareerLaunch AI compares your resume with a job description, explains skill gaps and finds real openings with direct links to employers' application forms.
 
-[**Try live demo**](https://madhav1431-create.github.io/career-launch-ai/) with a fictional Data Analyst report or **use your own resume and job description**. On the public site, your files are processed in your browser.
+[**Open CareerLaunch AI**](https://madhav1431-create.github.io/career-launch-ai/) and upload your resume and job description on the first screen. Your files stay in your browser on the public site. To explore without files, select **View sample report**.
 
-![CareerLaunch AI dashboard showing skill coverage for the fictional Data Analyst demo](screenshots/dashboard.png)
+![Home screen with the resume and job description upload areas](screenshots/uploads.png)
 
 ## Try the dashboard
 
-1. Open **Use your own resume & job description** and choose a text-based resume PDF.
-2. Choose a target role. Upload the job description as a PDF, paste the text or use the role checklist.
+1. Choose your target role and select **Upload resume PDF**.
+2. Select **Upload job description PDF**, **Paste text** or **Role checklist**.
 3. Select **Review detected skills**, confirm the evidence and choose **Score reviewed skills**.
 4. Use **Compare job fit** to review the target job or **Browse job openings** to find employers hiring for related skills. Filter by role, company, location or remote work.
 
@@ -26,7 +26,7 @@ python -m pip install -r requirements.txt
 python api.py
 ```
 
-Open [localhost:5000](http://127.0.0.1:5000) and select **Try demo** to analyze a [fictional resume](examples/demo_resume.pdf) against a [sample Data Analyst job](examples/demo_job_description.txt). The demo runs without credentials.
+Open [localhost:5000](http://127.0.0.1:5000) and select **View sample report** to analyze a [fictional resume](examples/demo_resume.pdf) against a [sample Data Analyst job](examples/demo_job_description.txt). The demo runs without credentials. [Preview the dashboard](screenshots/dashboard.png).
 
 For optional Groq-generated coaching, copy `.env.example` to `.env` and set `GROQ_API_KEY`. The rule-based workflow also works when the provider is unavailable.
 
@@ -57,7 +57,7 @@ The dashboard reads [public Ashby postings](https://developers.ashbyhq.com/docs/
 
 PDFs are limited to 8 MB and 20 pages each. Job descriptions can contain up to 16,000 characters. Choose PDFs with selectable text.
 
-**Public site.** The first review loads [Pyodide](https://github.com/pyodide/pyodide/releases/tag/314.0.8) and [pypdf](https://pypdf.readthedocs.io/) from the same site. A browser worker runs the shared Python review and scoring code with AI disabled. Files, extracted text and skills stay in the browser. Choose **Clear files and show sample** to reset the report.
+**Public site.** The first review loads [Pyodide](https://github.com/pyodide/pyodide/releases/tag/314.0.8) and [pypdf](https://pypdf.readthedocs.io/) from the same site. A browser worker runs the shared Python review and scoring code with AI disabled. Files, extracted text and skills stay in the browser. From a report, choose **Upload resume & job description** to change a file or **Clear files and start over** to reset the form.
 
 **Local Flask app.** Flask reads PDFs with pdfplumber, processes each upload within its request and sends analysis responses with `Cache-Control: no-store`. The two PDF readers can extract text in different orders on complex layouts. Check the evidence before scoring. With Groq enabled, the app sends the target role and structured skill context. The PDF and source lines stay in the application.
 

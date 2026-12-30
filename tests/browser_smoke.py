@@ -41,8 +41,24 @@ def check(page, origin):
         "unavailable": [],
     }
     page.route("**/openings.json", lambda route: route.fulfill(json=feed))
-    page.goto(origin)
     find = page.locator
+    for viewport in ({"width": 1280, "height": 960}, {"width": 375, "height": 740}, {"width": 320, "height": 568}):
+        page.set_viewport_size(viewport)
+        page.goto(origin)
+        expect(find("#resumeInput")).to_be_visible()
+        expect(find("#jdFile")).to_be_visible()
+        expect(find("#resumeInput")).to_be_in_viewport(ratio=1)
+        expect(find("#jdFile")).to_be_in_viewport(ratio=1)
+        expect(find('#descriptionMode [name="descriptionMode"][value="pdf"]')).to_be_checked()
+        expect(find("#coverageNumber")).to_be_hidden()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    find('#descriptionMode [value="role"]').check()
+    expect(find("#jdFile")).to_be_disabled()
+    expect(find("#jdText")).to_be_disabled()
+    expect(find("#jdRole")).to_be_visible()
+    find('#descriptionMode [value="pdf"]').check()
+    page.set_viewport_size({"width": 1280, "height": 960})
+    find("#tryDemo").click()
     expect(find("#coverageNumber")).to_have_text("67%")
     find(".openings-prompt button").click()
     expect(find(".opening-card")).to_have_count(2)
@@ -62,8 +78,12 @@ def check(page, origin):
         expect(find("#overview")).to_be_visible()
         expect(find("#coverageNumber")).to_have_text(expected)
 
+    find("#newAnalysis").click()
+    expect(find("#resumeInput")).to_be_visible()
+    expect(find("#jdFile")).to_be_visible()
+    expect(find("#coverageNumber")).to_be_hidden()
     find("#resumeInput").set_input_files("examples/demo_resume.pdf")
-    find("#descriptionMode").select_option("pdf")
+    find('#descriptionMode [name="descriptionMode"][value="pdf"]').check()
     find("#jdFile").set_input_files("examples/demo_resume.pdf")
     find("#analyze").click()
     expect(find("#requestError")).to_contain_text("different PDF", timeout=90000)
@@ -71,6 +91,8 @@ def check(page, origin):
         "name": "fictional.pdf", "mimeType": "application/pdf",
         "buffer": _positioned_pdf([(30, 730, "Required: SQL and Docker."), (30, 710, "Preferred: Git.")]).read(),
     })
+    expect(find("#resumeName")).to_have_text("demo_resume.pdf")
+    expect(find("#jdName")).to_have_text("fictional.pdf")
     review()
     expect(find("#reviewJobSkills")).to_contain_text("Required: SQL and Docker.")
     page.get_by_role("checkbox", name="SQL", exact=True).uncheck()
@@ -87,13 +109,28 @@ def check(page, origin):
 
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    find("#descriptionMode").select_option("paste")
+    find("#newAnalysis").click()
+    expect(find("#resumeInput")).to_be_visible()
+    assert find("#resumeInput").evaluate("input => input.files[0].name") == "demo_resume.pdf"
+    assert find("#jdFile").evaluate("input => input.files[0].name") == "fictional.pdf"
+    find('#descriptionMode [name="descriptionMode"][value="paste"]').check()
     find("#jdText").fill("Required: SQL. Docker is a plus.")
+    review()
+    find("#cancelReview").click()
+    expect(find("#resumeInput")).to_be_visible()
+    expect(find("#coverageNumber")).to_be_hidden()
+    expect(find("#jdText")).to_have_value("Required: SQL. Docker is a plus.")
+    assert find("#resumeInput").evaluate("input => input.files[0].name") == "demo_resume.pdf"
     review()
     score("100%")
     find("#resetDemo").click()
-    expect(find("#coverageNumber")).to_have_text("67%")
+    expect(find("#resumeInput")).to_be_visible()
+    expect(find("#jdFile")).to_be_visible()
+    expect(find("#coverageNumber")).to_be_hidden()
     expect(find("#resumeInput")).to_have_value("")
+    expect(find("#jdFile")).to_have_value("")
+    expect(find("#jdText")).to_have_value("")
+    expect(find('#descriptionMode [name="descriptionMode"][value="pdf"]')).to_be_checked()
     assert not errors, errors
     for method, url in requests:
         assert method == "GET" and url.startswith(origin) and not urlsplit(url).query, url

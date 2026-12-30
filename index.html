@@ -58,12 +58,17 @@
   .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 1.75rem 1.35rem; }
   .brand { display: flex; align-items: center; gap: .65rem; font-size: 1.12rem; font-weight: 780; letter-spacing: -.04em; }
   .brand-mark { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 10px; background: var(--hero); color: #d5fff4; font-size: .82rem; letter-spacing: -.03em; }
-  .review-form { display: grid; gap: .9rem; margin-top: 1rem; }
-  .uploads { margin-top: 1.4rem; }
-  .uploads summary { font-weight: 700; color: var(--accent); cursor: pointer; }
-  .uploads summary::marker { font-size: .8rem; }
-  .uploads[open] summary { color: var(--ink); }
-  .uploads .hint { line-height: 1.45; }
+  .shell:not([data-view="results"]) { display: block; }
+  .shell:not([data-view="results"]) .sidebar {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: 1.05rem max(5%, (100% - 72rem) / 2); border: 0; border-bottom: 1px solid var(--border);
+  }
+  .brand-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.25rem; }
+  .brand-actions a { font-size: .87rem; font-weight: 600; text-decoration: none; }
+  .brand-actions a:hover { text-decoration: underline; }
+  .shell[data-view="results"] .brand-actions { margin-top: 1.5rem; }
+  .shell[data-view="results"] .brand { margin-bottom: 1.5rem; }
+  #newAnalysis { width: 100%; }
   #resetDemo { margin-top: 1rem; font-size: .86rem; }
   .field { display: grid; gap: .35rem; min-width: 0; }
   .field label { font-weight: 700; font-size: .88rem; }
@@ -73,7 +78,6 @@
   .field select, .field textarea, .field input[type="text"] { border: 1px solid var(--border); border-radius: 8px; padding: .6rem .55rem; }
   .field textarea { resize: vertical; min-height: 6rem; }
   input[type="file"]::file-selector-button { border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--ink); padding: .45rem .55rem; font: inherit; margin-right: .55rem; cursor: pointer; }
-  .demo-repo { margin-top: 1rem; }
 
   .button { display: inline-flex; align-items: center; justify-content: center; padding: .66rem .92rem; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: .88rem; line-height: 1.3; }
   .button:hover:not(:disabled) { border-color: var(--accent); }
@@ -86,16 +90,54 @@
 
   main { min-width: 0; width: 100%; max-width: 82rem; margin-inline: auto; padding: clamp(1.05rem, 3.4vw, 3.3rem); }
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.7rem; }
-  .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
   .status { color: var(--muted); font-size: .82rem; margin-top: .38rem; }
-  .welcome, .coverage { background: var(--hero); color: #f4fafa; border-radius: 18px; }
-  .welcome { padding: clamp(1.5rem, 5vw, 4rem); max-width: 52rem; }
-  .welcome h2 { font-size: clamp(2rem, 5vw, 3.65rem); max-width: 15ch; letter-spacing: -.055em; }
-  .welcome p { margin-top: 1rem; max-width: 45ch; color: var(--hero-tint); }
-  .welcome .hint { color: var(--hero-tint); }
-  .demo-action { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.4rem; }
-  .welcome .button { background: #d5fff4; color: #14363a; border-color: #d5fff4; }
-  .welcome .button:focus-visible { outline-color: #fff; }
+  .coverage { background: var(--hero); color: #f4fafa; border-radius: 18px; }
+
+  /* Keep both documents visible before any sample results. */
+  .shell[data-view="welcome"] main { max-width: 64rem; padding-top: clamp(2rem, 6vh, 4.75rem); }
+  .shell[data-view="welcome"] .topbar { display: block; text-align: center; margin-bottom: 2rem; }
+  .shell[data-view="welcome"] h1 { font-size: clamp(2rem, 4vw, 3.1rem); }
+  .shell[data-view="welcome"] .status { margin-top: .7rem; font-size: 1rem; }
+  .review-form {
+    padding: clamp(1.25rem, 3vw, 2rem); border-radius: 20px; border: 1px solid var(--border);
+    background: var(--surface); box-shadow: 0 10px 32px rgba(17, 55, 59, .06);
+  }
+  .documents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+  .document { display: grid; gap: .9rem; align-content: start; min-width: 0; }
+  .document h2 { display: flex; align-items: center; gap: .6rem; }
+  .document h2 span { color: var(--accent); background: var(--tint); border-radius: 50%; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; font-size: .88rem; }
+  .role-picker { display: flex; align-items: center; gap: .8rem; height: 2.85rem; }
+  .role-picker label { flex: none; }
+  .role-picker select { height: 100%; }
+  .modes { display: flex; align-items: stretch; padding: .2rem; border: 1px solid var(--border);
+    border-radius: 9px; background: var(--background); height: 2.85rem; }
+  .modes label { position: relative; display: grid; flex: 1 0 auto; }
+  .modes span { display: grid; place-items: center; color: var(--muted); border-radius: 6px; font-size: .84rem; font-weight: 650; }
+  .modes input, .file-box input[type="file"] {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+  }
+  .modes :checked + span { color: var(--accent); background: var(--surface); box-shadow: 0 1px 4px #18383522; }
+  .modes :focus-visible + span, .file-box:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .file-box, .job-option { min-height: 11rem; }
+  .file-box, .role-info {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 1rem; gap: .45rem; text-align: center; border-radius: 12px; background: var(--background);
+  }
+  .file-box { position: relative; cursor: pointer; border: 1.5px dashed #78a79f; color: var(--accent); }
+  .file-box:hover, .file-box:focus-within, .file-box.has-file { border-color: var(--accent); background: var(--tint); }
+  .file-box.has-file { border-style: solid; }
+  .file-box svg { width: 2.2rem; height: 2.2rem; margin-bottom: .3rem; }
+  .file-box strong { text-decoration: underline; text-underline-offset: .2em; }
+  .file-box .hint { overflow-wrap: anywhere; max-width: 100%; }
+  .job-option textarea { height: 100%; min-height: 11rem; }
+  .role-info { border: 1px solid var(--border); }
+  .form-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; }
+  .form-bottom .primary { padding: .95rem 1.45rem; font-size: .97rem; }
+  .form-bottom .hint { line-height: 1.7; }
+  .privacy { display: flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 600; }
+  .form-error { margin-top: .8rem; }
+  .demo-action { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem; margin: 1.35rem auto; font-size: .9rem; }
+  .demo-action .text-button { font-weight: 650; }
 
   .notice { margin-bottom: 1rem; padding: .72rem .9rem; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: .87rem; }
   .coverage { display: flex; align-items: center; gap: clamp(1.15rem, 4vw, 2.5rem); padding: clamp(1rem, 3.5vw, 2rem); }
@@ -195,10 +237,32 @@
   @media (max-width: 740px) {
     .shell { display: block; }
     .sidebar { border-right: 0; border-bottom: 1px solid var(--border); padding: 1rem; }
-    .review-form { margin-top: 1.1rem; }
+    .brand-actions { gap: .65rem; }
+    .shell:not([data-view="results"]) .sidebar { padding: .75rem 1rem; }
+    .shell:not([data-view="results"]) .brand { font-size: 1rem; gap: .5rem; }
+    .shell:not([data-view="results"]) .brand-mark { width: 1.95rem; height: 1.95rem; }
+    .shell[data-view="results"] .brand { margin-bottom: .8rem; }
+    .shell[data-view="results"] .brand-actions { margin-top: .65rem; }
+    .shell[data-view="welcome"] main { padding: 1.25rem .9rem; }
+    .shell[data-view="welcome"] .topbar { margin-bottom: 1rem; }
+    .shell[data-view="welcome"] h1 { font-size: clamp(1.5rem, 6.8vw, 2rem); }
+    .shell[data-view="welcome"] .status { margin: .4rem auto 0; font-size: .87rem; max-width: 38ch; }
+    .review-form { padding: 1rem; border-radius: var(--radius); }
+    .documents { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+    .document { gap: .6rem; }
+    .document h2 { font-size: 1.05rem; }
+    .role-picker, .modes { height: 2.6rem; }
+    .role-picker select { padding-block: .35rem; }
+    .file-box, .job-option { min-height: 6.5rem; }
+    .file-box { padding: .75rem; gap: .25rem; }
+    .file-box svg { width: 1.6rem; height: 1.6rem; margin-bottom: .08rem; }
+    .form-bottom { flex-direction: column-reverse; gap: .65rem; margin-top: 1rem; text-align: center; }
+    .form-bottom .primary { width: 100%; }
+    .form-bottom .hint { font-size: .76rem; }
+    .privacy { justify-content: center; font-size: .8rem; }
+    .demo-action { margin-top: 1rem; gap: .2rem .4rem; }
     .navigation { display: flex; flex-wrap: wrap; }
     .topbar { margin-bottom: 1rem; }
-    .topbar-actions { justify-content: flex-end; }
     .grid { grid-template-columns: 1fr; }
     .gap-grid { grid-template-columns: 1fr; }
     .roadmap .practice-details { grid-column: 1 / -1; }
@@ -207,6 +271,26 @@
     .search-settings { grid-template-columns: 1fr; }
     .opening-filters { grid-template-columns: 1fr; }
     .openings-prompt { align-items: flex-start; flex-direction: column; }
+  }
+
+  @media (max-width: 520px) {
+    .shell:not([data-view="results"]) .brand-actions a { display: none; }
+    .brand-actions .button { padding: .5rem .75rem; font-size: .8rem; }
+    .modes span { font-size: .77rem; }
+  }
+
+  @media (max-width: 740px) and (max-height: 700px) {
+    .shell[data-view="welcome"] main { padding-top: .85rem; }
+    .shell[data-view="welcome"] .topbar { margin-bottom: .75rem; }
+    .shell[data-view="welcome"] h1 { font-size: min(6.35vw, 2rem); }
+    .shell[data-view="welcome"] .status { font-size: .8rem; }
+    .review-form { padding: .8rem; }
+    .documents { gap: .8rem; }
+    .document { gap: .45rem; }
+    .file-box { min-height: 4.8rem; padding: .55rem; }
+    .file-box svg { display: none; }
+    .form-bottom { margin-top: .8rem; }
+    .form-bottom .primary { padding: .8rem; }
   }
 
   @media print {
@@ -230,51 +314,12 @@
 </style>
 </head>
 <body>
-<div class="shell">
+<div class="shell" id="shell" data-view="welcome">
   <aside class="sidebar">
     <div class="brand"><span class="brand-mark" aria-hidden="true">CL</span> CareerLaunch AI</div>
 
-    <details class="uploads" id="uploads" open>
-    <summary>Use your own resume &amp; job description</summary>
-    <form class="review-form" id="reviewForm" method="post" enctype="multipart/form-data">
-      <div class="field">
-        <label for="resumeInput">Resume PDF</label>
-        <input id="resumeInput" name="resume" type="file" accept=".pdf,application/pdf" required aria-describedby="resumeHint">
-        <p class="hint" id="resumeHint">Use a PDF with selectable text. Up to 8 MB and 20 pages per file.</p>
-      </div>
-      <div class="field">
-        <label for="roleSelect">Target role</label>
-        <select id="roleSelect" name="target_role">
-          <option>Data Scientist</option>
-          <option>ML Engineer</option>
-          <option selected>Data Analyst</option>
-          <option>Backend Developer</option>
-          <option>AI Engineer</option>
-          <option>Frontend Developer</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="descriptionMode">Job description</label>
-        <select id="descriptionMode">
-          <option value="role">Use the role checklist</option>
-          <option value="paste">Paste a job description</option>
-          <option value="pdf">Upload a job description</option>
-        </select>
-      </div>
-      <div class="field" id="jdPaste" hidden>
-        <label for="jdText">Job description</label>
-        <textarea id="jdText" name="jd_text" maxlength="16000"></textarea>
-      </div>
-      <div class="field" id="jdUpload" hidden>
-        <label for="jdFile">Job description PDF</label>
-        <input id="jdFile" name="jd_file" type="file" accept=".pdf,application/pdf">
-      </div>
-      <button id="analyze" class="button primary" type="submit">Review detected skills</button>
-      <p id="browserPrivacy" class="hint" hidden>Your files stay in this browser. The first review downloads the analysis tools.</p>
-      <p id="requestError" class="form-error" role="alert" hidden></p>
-    </form>
-    </details>
-    <button class="text-button" id="resetDemo" type="button" hidden>Clear files and show sample</button>
+    <button class="button primary" id="newAnalysis" type="button" hidden>Upload resume &amp; job description</button>
+    <button class="text-button" id="resetDemo" type="button" hidden>Clear files and start over</button>
 
     <nav id="resultNav" class="navigation" aria-label="Analysis results" hidden>
       <button class="nav-button" type="button" data-section="overview" aria-controls="overview">Overview</button>
@@ -287,27 +332,85 @@
       <button class="nav-button" type="button" data-section="interview" aria-controls="interview">Interview prep</button>
       <button class="nav-button" type="button" data-section="workflow" aria-controls="workflow">Agent workflow</button>
     </nav>
-    <p id="demoRepository" class="demo-repo hint" hidden><a href="https://github.com/madhav1431-create/career-launch-ai">View project on GitHub</a></p>
+    <div class="brand-actions">
+      <a href="https://github.com/madhav1431-create/career-launch-ai" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+      <button class="button" id="theme" type="button" aria-pressed="false">Dark mode</button>
+    </div>
   </aside>
 
   <main id="main">
     <header class="topbar">
       <div>
-        <h1 id="pageTitle" tabindex="-1">Career dashboard</h1>
-        <p class="status" id="status" role="status">Ready to review</p>
+        <h1 id="pageTitle" tabindex="-1">How well does your resume fit?</h1>
+        <p class="status" id="status" role="status">Compare your skills with a job description and find openings that match.</p>
       </div>
-      <div class="topbar-actions">
-        <button class="button" id="report" type="button" hidden>Print report</button>
-        <button class="button" id="theme" type="button" aria-pressed="false">Dark mode</button>
-      </div>
+      <button class="button" id="report" type="button" hidden>Print report</button>
     </header>
 
-    <div id="welcome" class="welcome">
-      <h2>See where your resume fits</h2>
-      <p>Check your skills against a job description, find openings that mention them, and plan what to learn next.</p>
+    <div id="welcome">
+      <form class="review-form" id="reviewForm" method="post" enctype="multipart/form-data">
+        <div class="documents">
+          <section class="document" aria-labelledby="resumeTitle">
+            <h2 id="resumeTitle"><span aria-hidden="true">1</span>Your resume</h2>
+            <div class="field role-picker">
+              <label for="roleSelect">Target role</label>
+              <select id="roleSelect" name="target_role">
+                <option>Data Scientist</option>
+                <option>ML Engineer</option>
+                <option selected>Data Analyst</option>
+                <option>Backend Developer</option>
+                <option>AI Engineer</option>
+                <option>Frontend Developer</option>
+              </select>
+            </div>
+            <label class="file-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="8" r="2.2"/><path d="M8 14c0-3.5 8-3.5 8 0M8 18h8"/>
+              </svg>
+              <strong id="resumeLabel">Upload resume PDF</strong>
+              <span class="hint" id="resumeName">Choose a file or drop it here</span>
+              <input id="resumeInput" name="resume" type="file" accept=".pdf,application/pdf" required aria-labelledby="resumeLabel" aria-describedby="resumeName fileLimits">
+            </label>
+          </section>
+          <section class="document" aria-labelledby="jdTitle">
+            <h2 id="jdTitle"><span aria-hidden="true">2</span>Job description</h2>
+            <div class="modes" id="descriptionMode" role="radiogroup" aria-label="Job description source">
+              <label><input type="radio" name="descriptionMode" value="pdf" checked><span>Upload PDF</span></label>
+              <label><input type="radio" name="descriptionMode" value="paste"><span>Paste text</span></label>
+              <label><input type="radio" name="descriptionMode" value="role"><span>Role checklist</span></label>
+            </div>
+            <label class="file-box" id="jdUpload">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3"/>
+              </svg>
+              <strong id="jdLabel">Upload job description PDF</strong>
+              <span class="hint" id="jdName">Choose a file or drop it here</span>
+              <input id="jdFile" name="jd_file" type="file" accept=".pdf,application/pdf" required aria-labelledby="jdLabel" aria-describedby="jdName fileLimits">
+            </label>
+            <div class="field job-option" id="jdPaste" hidden>
+              <textarea id="jdText" name="jd_text" maxlength="16000" aria-label="Job description text" placeholder="Paste the job description here" disabled></textarea>
+            </div>
+            <div class="role-info job-option" id="jdRole" hidden>
+              <strong>Use the selected role’s skills</strong>
+              <p class="hint">We’ll compare your resume with the built-in checklist for your target role. No job description needed.</p>
+            </div>
+          </section>
+        </div>
+        <div class="form-bottom">
+          <div>
+            <p class="privacy" id="browserPrivacy" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              Your files stay in this browser.
+            </p>
+            <p class="hint" id="fileLimits">Text-based PDFs up to 8 MB and 20 pages each.</p>
+          </div>
+          <button id="analyze" class="button primary" type="submit">Review detected skills</button>
+        </div>
+        <p id="requestError" class="form-error" role="alert" hidden></p>
+      </form>
       <div class="demo-action">
-        <button class="button" id="tryDemo" type="button">Try demo</button>
-        <span class="hint">Uses a synthetic resume</span>
+        <span class="muted">Want to see an example?</span>
+        <button class="text-button" id="tryDemo" type="button">View sample report</button>
       </div>
     </div>
 
@@ -554,11 +657,10 @@
   const byId = id => document.getElementById(id);
   const form = byId('reviewForm');
   const staticDemo = byId('staticDemoData');
+  const homeTitle = byId('pageTitle').textContent;
+  const homeStatus = byId('status').textContent;
   let analysisWorker;
-  if (staticDemo) {
-    byId('browserPrivacy').hidden = false;
-    if (window.matchMedia('(max-width: 740px)').matches) byId('uploads').open = false;
-  }
+  byId('browserPrivacy').hidden = !staticDemo;
   const sections = document.querySelectorAll('#results > section');
   const navigation = document.querySelectorAll('.nav-button');
   const stageTitles = {
@@ -587,8 +689,6 @@
   };
   let busy = false;
   let reviewDraft = null;
-  let hasResults = false;
-  let activeSection = 'overview';
   let jobGuidance = null;
   const comparedRoles = new Set();
   let openingSkills = [];
@@ -638,7 +738,6 @@
 
   function selectSection(id, focus = true) {
     const section = byId(id);
-    activeSection = id;
     for (const panel of sections) panel.hidden = panel !== section;
     for (const button of navigation) {
       if (button.dataset.section === id) button.setAttribute('aria-current', 'true');
@@ -657,10 +756,10 @@
   }
 
   function showView(view) {
-    byId('uploads').hidden = view === 'review';
-    byId('resetDemo').hidden = !staticDemo || view !== 'results' || !byId('resumeInput').files.length;
-    byId('demoRepository').hidden = !staticDemo;
-    byId('tryDemo').hidden = Boolean(staticDemo);
+    byId('shell').dataset.view = view;
+    byId('newAnalysis').hidden = view !== 'results';
+    byId('resetDemo').hidden = view !== 'results' || !(byId('resumeInput').files.length ||
+      byId('jdFile').files.length || byId('jdText').value);
     byId('welcome').hidden = view !== 'welcome';
     byId('skillReview').hidden = view !== 'review';
     byId('results').hidden = view !== 'results';
@@ -673,7 +772,8 @@
   }
 
   function syncDescriptionMode() {
-    const mode = byId('descriptionMode').value;
+    const mode = form.elements.descriptionMode.value;
+    byId('jdRole').hidden = mode !== 'role';
     const fields = [
       [byId('jdPaste'), byId('jdText'), mode === 'paste'],
       [byId('jdUpload'), byId('jdFile'), mode === 'pdf'],
@@ -685,28 +785,70 @@
     }
   }
 
-  byId('descriptionMode').addEventListener('change', syncDescriptionMode);
-  byId('resumeInput').addEventListener('change', () => {
-    if (staticDemo && hasResults) byId('resetDemo').hidden = false;
+  function showFileNames() {
+    for (const [inputId, nameId] of [['resumeInput', 'resumeName'], ['jdFile', 'jdName']]) {
+      const input = byId(inputId);
+      const file = input.files[0];
+      input.closest('.file-box').classList.toggle('has-file', Boolean(file));
+      byId(nameId).textContent = file ? file.name : 'Choose a file or drop it here';
+    }
+  }
+
+  function returnToUploads() {
+    releaseWorker();
+    reviewDraft = null;
+    byId('reviewResumeSkills').replaceChildren();
+    byId('reviewJobSkills').replaceChildren();
+    byId('requestError').hidden = true;
+    showView('welcome');
+    showHeading(homeTitle, false);
+    byId('status').textContent = homeStatus;
+    byId('pageTitle').focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  form.addEventListener('change', () => {
+    byId('requestError').hidden = true;
+    byId('status').textContent = homeStatus;
+    syncDescriptionMode();
+    showFileNames();
   });
-  syncDescriptionMode();
+  window.addEventListener('pageshow', () => {
+    syncDescriptionMode();
+    showFileNames();
+  });
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (form.elements.descriptionMode.value === 'paste' && !byId('jdText').value.trim()) {
+      showRequestError(byId('requestError'), 'Paste the job description or choose Role checklist.');
+      byId('jdText').focus();
+      return;
+    }
     const upload = new FormData(form);
+    upload.delete('descriptionMode');
     sendRequest('/preview', upload, 'Reading resume and requirements…', byId('requestError'), data => {
       openReview(data, upload);
     });
   });
   byId('tryDemo').addEventListener('click', () => {
-    sendRequest('/demo', null, 'Loading the sample analysis…', null, completeAnalysis);
+    if (!staticDemo) {
+      sendRequest('/demo', null, 'Loading the sample analysis…', byId('requestError'), completeAnalysis);
+      return;
+    }
+    try {
+      const data = JSON.parse(staticDemo.textContent);
+      if (!data.success) throw new Error('Invalid demo data');
+      completeAnalysis(data);
+    } catch {
+      showRequestError(byId('requestError'), 'The sample report is temporarily unavailable.');
+    }
   });
+  byId('newAnalysis').addEventListener('click', returnToUploads);
   byId('resetDemo').addEventListener('click', () => {
     form.reset();
-    syncDescriptionMode();
-    byId('jobLocation').value = '';
-    byId('requestError').hidden = true;
-    completeAnalysis(JSON.parse(staticDemo.textContent));
+    // Release the rendered report and all in-memory evidence, including hidden sections.
+    window.location.reload();
   });
   byId('scoreReviewed').addEventListener('click', () => {
     const { upload, resume, requirements } = reviewDraft;
@@ -719,15 +861,7 @@
     }));
     sendRequest('/analyze', upload, 'Scoring the reviewed skills…', byId('reviewError'), completeAnalysis);
   });
-  byId('cancelReview').addEventListener('click', () => {
-    releaseWorker();
-    reviewDraft = null;
-    showView(hasResults ? 'results' : 'welcome');
-    byId('status').textContent = hasResults ? 'Previous analysis' : 'Ready to review';
-    if (hasResults) selectSection(activeSection, false);
-    else showHeading('Career dashboard', false);
-    byId('analyze').focus();
-  });
+  byId('cancelReview').addEventListener('click', returnToUploads);
   byId('addResumeSkill').addEventListener('click', () => {
     const skill = byId('resumeSkillToAdd').value;
     if (!skill) return;
@@ -746,6 +880,7 @@
   byId('theme').addEventListener('click', event => {
     const dark = document.documentElement.dataset.theme !== 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    event.currentTarget.textContent = dark ? 'Light mode' : 'Dark mode';
     event.currentTarget.setAttribute('aria-pressed', String(dark));
   });
   byId('jobLocation').addEventListener('input', refreshJobSearchLinks);
@@ -781,7 +916,7 @@
     }
     if (!review) {
       releaseWorker();
-      byId('status').textContent = 'Starting private analysis in your browser…';
+      byId('status').textContent = 'Reading your files in this browser. The first review may take a moment…';
       byId('analyze').textContent = 'Reading your files…';
     }
     return new Promise(resolve => {
@@ -910,17 +1045,14 @@
 
   function completeAnalysis(data) {
     renderResults(data);
-    hasResults = true;
     reviewDraft = null;
     showView('results');
     byId('status').textContent = data.demo ? 'Sample report · Fictional resume'
       : staticDemo ? 'Analysis complete · Files processed in this browser'
       : 'Analysis complete';
-    byId('resetDemo').hidden = !staticDemo || data.demo;
     byId('reviewResumeSkills').replaceChildren();
     byId('reviewJobSkills').replaceChildren();
-    if (!data.demo && window.matchMedia('(max-width: 740px)').matches) byId('uploads').open = false;
-    selectSection('overview', !staticDemo || !data.demo);
+    selectSection('overview');
   }
 
   function renderResults(data) {
@@ -1640,16 +1772,6 @@
     }));
   }
 
-  if (staticDemo) {
-    showView('welcome');
-    try {
-      const data = JSON.parse(staticDemo.textContent);
-      if (!data.success) throw new Error('Invalid demo data');
-      completeAnalysis(data);
-    } catch {
-      byId('status').textContent = 'The synthetic demo is temporarily unavailable';
-    }
-  }
 </script>
 </body>
 </html>
