@@ -27,11 +27,16 @@ For optional Groq-generated coaching, copy `.env.example` to `.env` and set `GRO
 
 - **Skill evidence.** The app detects whole skills and common aliases. It separates text columns when a PDF has a consistent gap between them and recognizes common denials of experience across wrapped lines. The review screen shows the original evidence and lets you correct the results.
 - **Role coverage.** Required skills drive the main score. Preferred skills have a separate coverage figure. The built-in role checklists treat each skill as required.
+- **Jobs to explore.** Compare the selected job with your reviewed resume, then compare other role checklists alongside it. Each role shows matched and missing skills and links to search for openings on LinkedIn and Indeed. You can add your preferred location to those searches. [See the comparison](screenshots/jobs.png).
 - **Priority actions.** The overview shows up to three gaps with the requirement, resume evidence when available, and a small project linked to its learning step. Each project lists what to produce and how to check the result.
 - **Practice hiring review.** ATS, recruiter, hiring manager, and technical panel views each show a concern, its supporting evidence, and a practical next step. [See the practice review](screenshots/hiring.png).
 - **Learning and interview prep.** A prerequisite-aware roadmap orders the skill gaps and gives each one a project brief. Interview questions help you practice explaining the work.
 
 The seven stages share request-local state. Resume evidence feeds role matching and gap analysis, then the learning planner, career strategist, interview coach, and practice hiring review. The dashboard includes the actual run log.
+
+### Compare before applying
+
+The job-fit view uses the same required and preferred skills you confirmed during review. It shows any quoted requirements for experience, education, location, or work authorization as items to check before applying. Role suggestions use built-in skill checklists. Read the requirements in each actual posting when you open the search results.
 
 ### Upload handling
 

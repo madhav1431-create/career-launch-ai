@@ -31,6 +31,7 @@ RESULT_FIELDS = (
     "project_recommendations", "certifications",
     "career_strategy", "interview_questions", "career_readiness_score",
     "agent_logs", "hiring_simulation", "risk_assessment", "ai_enabled",
+    "job_guidance",
 )
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 2 * MAX_PDF_BYTES + 64 * 1024

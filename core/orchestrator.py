@@ -10,6 +10,7 @@ from agents.learning_planner import LearningPlannerAgent
 from agents.career_strategist import CareerStrategistAgent
 from agents.interview_coach import InterviewCoachAgent
 from agents.hiring_simulation import HiringSimulationAgent
+from core.job_recommendations import build_job_guidance
 from core.state import create_state
 from engine import classify_requirement_evidence, extract_text_from_pdf, get_role_skills
 
@@ -43,6 +44,8 @@ class Orchestrator:
             state["jd_source"] = "role_based"
 
         state["jd_skills"] = state["required_skills"] + state["preferred_skills"]
+        state["original_required_skills"] = list(state["required_skills"])
+        state["original_preferred_skills"] = list(state["preferred_skills"])
         return self.resume_agent.run(state)
 
     def run(self, resume_path, jd_text, target_role, include_ai=True, review=None):
@@ -67,6 +70,7 @@ class Orchestrator:
 
         # Keep the legacy score field aligned with the role-specific match.
         state["career_readiness_score"] = state["match_score"]
+        state["job_guidance"] = build_job_guidance(state)
         return state
 
     @staticmethod

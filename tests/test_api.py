@@ -38,6 +38,13 @@ class AnalysisRoutesTest(TestCase):
         self.assertFalse(result["ai_enabled"])
         self.assertEqual(set(result["matched_skills"]), {"sql", "python", "pandas", "git"})
         self.assertEqual(result["match_score"], 67)
+        guidance = result["job_guidance"]
+        selected = guidance["selected_job"]
+        self.assertEqual(selected["required_coverage"], result["match_score"])
+        self.assertEqual(selected["status"], "gaps_to_review")
+        self.assertEqual(selected["title"], result["target_role"])
+        self.assertTrue(guidance["recommended_roles"])
+        self.assertTrue(all(role["scope"] == "role_template" for role in guidance["recommended_roles"]))
         self.assertEqual(result["preferred_skills"], ["tableau"])
         self.assertEqual(result["preferred_match_score"], 100)
         self.assertEqual({gap["skill"] for gap in result["priority_gaps"]}, {"power bi", "statistics"})
@@ -121,6 +128,11 @@ class AnalysisRoutesTest(TestCase):
         self.assertEqual(gap["requirement_source"], "description")
         self.assertEqual(gap["resume_status"], "excluded")
         self.assertIn("Wrote SQL queries", gap["resume_line"])
+        guidance = result["job_guidance"]
+        self.assertEqual(guidance["selected_job"]["required_coverage"], 0)
+        for role in guidance["recommended_roles"]:
+            matched = [row["skill"] for row in role["required_skills"] if row["matched"]]
+            self.assertEqual(matched, ["power bi"])
 
     def test_rejects_overlapping_or_unknown_review_skills(self):
         review = {"resume_skills": ["sql"], "required_skills": ["sql"], "preferred_skills": ["sql"]}
@@ -140,3 +152,5 @@ class AnalysisRoutesTest(TestCase):
         self.assertTrue(result["demo"])
         self.assertFalse(result["ai_enabled"])
         self.assertEqual(result["match_score"], 67)
+        self.assertEqual(result["job_guidance"]["selected_job"]["required_coverage"], 67)
+        self.assertTrue(result["job_guidance"]["recommended_roles"])

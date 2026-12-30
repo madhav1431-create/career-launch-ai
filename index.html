@@ -64,7 +64,7 @@
   .muted, .hint { color: var(--muted); }
   .hint, .field input[type="file"] { font-size: .82rem; }
   .field input, .field select, .field textarea { width: 100%; min-width: 0; color: var(--ink); background: var(--surface); }
-  .field select, .field textarea { border: 1px solid var(--border); border-radius: 8px; padding: .6rem .55rem; }
+  .field select, .field textarea, .field input[type="text"] { border: 1px solid var(--border); border-radius: 8px; padding: .6rem .55rem; }
   .field textarea { resize: vertical; min-height: 6rem; }
   input[type="file"]::file-selector-button { border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--ink); padding: .45rem .55rem; font: inherit; margin-right: .55rem; cursor: pointer; }
   .demo-repo { margin-top: 1rem; }
@@ -134,6 +134,39 @@
   .step-number { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
   .roadmap small { display: block; color: var(--muted); }
   .roadmap li:focus { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .jobs-prompt { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .85rem; }
+  .jobs-prompt p { color: var(--muted); font-size: .9rem; }
+  .jobs-prompt .text-button { flex-shrink: 0; font-weight: 700; }
+  .job-summary { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; }
+  .job-summary > div { min-width: 0; }
+  .job-metric { font-size: 1.7rem; font-weight: 780; letter-spacing: -.04em; }
+  .role-card > * + * { margin-top: .7rem; }
+  .job-links { display: flex; gap: .5rem 1rem; flex-wrap: wrap; font-size: .85rem; }
+  .search-settings { display: grid; grid-template-columns: minmax(0, 23rem) 1fr; align-items: end; gap: .85rem; }
+  .compare-control { display: flex; gap: .5rem; align-items: flex-start; font-weight: 700; font-size: .87rem; }
+  .compare-control input { accent-color: var(--accent); margin-top: .28rem; flex-shrink: 0; }
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+  .job-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: .87rem; line-height: 1.45; }
+  .job-table caption { text-align: left; padding: .65rem .75rem; color: var(--muted); }
+  .job-table th, .job-table td { padding: .75rem; border-top: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+  .job-table thead th { background: var(--background); }
+  .job-table th { font-weight: 700; }
+  .job-table td > * + * { margin-top: .5rem; }
+  .job-table p + p { margin-top: .4rem; }
+  .comparison-table { table-layout: fixed; min-width: 39rem; }
+  .comparison-table th:first-child { width: 9.5rem; }
+  .comparison-table tbody th { background: var(--surface); }
+  .evidence-table { min-width: 36rem; }
+  .evidence-table th:first-child { width: 42%; }
+  .evidence-table td:last-child { width: 6rem; }
+  .job-table .evidence { margin-top: .35rem; padding-inline-start: .5rem; }
+  .job-table blockquote { font-size: .83rem; }
+  .job-status { color: var(--muted); font-size: .87rem; }
+  .confirmation-list { display: grid; gap: .8rem; margin-top: .8rem; }
+  .confirmation-row { border-top: 1px solid var(--border); padding-top: .65rem; }
+  .confirmation-choice { display: inline-flex; align-items: center; gap: .4rem; margin-top: .5rem; font-size: .85rem; }
+  .confirmation-choice input { accent-color: var(--accent); }
+  .role-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
   .print-only { display: none; }
 
   @media (max-width: 740px) {
@@ -146,6 +179,9 @@
     .grid { grid-template-columns: 1fr; }
     .gap-grid { grid-template-columns: 1fr; }
     .roadmap .practice-details { grid-column: 1 / -1; }
+    .jobs-prompt, .job-summary { display: block; }
+    .jobs-prompt .text-button { margin-top: .35rem; }
+    .search-settings { grid-template-columns: 1fr; }
   }
 
   @media print {
@@ -158,6 +194,11 @@
     .coverage { color: var(--ink); background: var(--surface); border: 1px solid var(--border); }
     .coverage p { color: var(--muted); }
     .card, .coverage { break-inside: avoid; }
+    .search-settings, .compare-control, .confirmation-choice { display: none; }
+    .table-scroll { overflow: visible; }
+    .comparison-table, .evidence-table { min-width: 0; }
+    .job-table { font-size: .72rem; }
+    .job-table th, .job-table td { padding: .4rem; }
   }
 </style>
 </head>
@@ -207,6 +248,7 @@
     <nav id="resultNav" class="navigation" aria-label="Analysis results" hidden>
       <button class="nav-button" type="button" data-section="overview" aria-controls="overview">Overview</button>
       <button class="nav-button" type="button" data-section="skills" aria-controls="skills">Skill evidence</button>
+      <button class="nav-button" type="button" data-section="jobs" aria-controls="jobs">Jobs to explore</button>
       <button class="nav-button" type="button" data-section="hiring" aria-controls="hiring">Hiring simulation</button>
       <button class="nav-button" type="button" data-section="learning" aria-controls="learning">Learning plan</button>
       <button class="nav-button" type="button" data-section="projects" aria-controls="projects">Projects and certifications</button>
@@ -286,6 +328,10 @@
             <button class="text-button" type="button" data-section="skills">View skill evidence</button>
           </div>
         </div>
+        <div class="jobs-prompt" id="jobsPrompt" hidden>
+          <p id="jobsSummary"></p>
+          <button class="text-button" type="button" data-section="jobs">Compare job fit</button>
+        </div>
         <div id="priorityGaps" class="section-gap" hidden>
           <h2 class="compact-heading">Top gaps to work on</h2>
           <div id="gapCards" class="grid gap-grid"></div>
@@ -320,6 +366,38 @@
         <div class="card" id="otherSkillCard" hidden>
           <h2>Other detected skills</h2>
           <div id="otherSkills" class="stack"></div>
+        </div>
+      </section>
+
+      <section id="jobs" class="card-stack" aria-label="Jobs to explore" hidden>
+        <div class="card" id="selectedJobSummary"></div>
+        <div class="card" id="jobConfirmations">
+          <h2>Requirements to confirm</h2>
+          <p id="jobEligibilityNote" class="hint"></p>
+          <div id="eligibilityChecks" class="confirmation-list"></div>
+        </div>
+        <div class="card" id="jobComparisonCard">
+          <h2>Compare skill fit</h2>
+          <p class="hint">Your target stays in the first column. Choose up to two role checklists below to compare.</p>
+          <p class="hint" id="jobComparisonNote"></p>
+          <div id="jobComparison"></div>
+        </div>
+        <div class="card">
+          <h2>Explore openings</h2>
+          <div class="search-settings">
+            <div class="field">
+              <label for="jobLocation">Where do you want to work?</label>
+              <input type="text" id="jobLocation" maxlength="120" placeholder="City, country, or remote" aria-describedby="jobLocationHint">
+            </div>
+            <p class="hint" id="jobLocationHint">Adds a location to the searches you open.</p>
+          </div>
+          <p class="hint">Suggested roles use built-in skill checklists. Review each opening's experience, qualifications, and location requirements.</p>
+        </div>
+        <div id="recommendedRoles" class="role-list"></div>
+        <div class="card" id="targetJobEvidence">
+          <h2>Your target and resume evidence</h2>
+          <div id="jobRequiredEvidence" class="stack"></div>
+          <div id="jobPreferredEvidence" class="stack"></div>
         </div>
       </section>
 
@@ -441,6 +519,8 @@
   let reviewDraft = null;
   let hasResults = false;
   let activeSection = 'overview';
+  let jobGuidance = null;
+  const comparedRoles = new Set();
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -583,6 +663,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     event.currentTarget.setAttribute('aria-pressed', String(dark));
   });
+  byId('jobLocation').addEventListener('input', refreshJobSearchLinks);
 
   function setBusy(value) {
     busy = value;
@@ -736,6 +817,296 @@
     renderProjects(data.project_recommendations, data.certifications);
     renderQuestions(data.interview_questions);
     renderLog(data.agent_logs);
+    renderJobs(data.job_guidance);
+  }
+
+  function renderJobs(guidance) {
+    const target = guidance?.selected_job;
+    jobGuidance = target ? guidance : null;
+    const recommendations = records(guidance?.recommended_roles);
+    byId('jobComparisonNote').textContent = guidance?.comparison_note || '';
+    comparedRoles.clear();
+    if (recommendations.length) comparedRoles.add(recommendations[0].profile_id);
+    byId('jobsPrompt').hidden = !target;
+    if (!target) {
+      byId('selectedJobSummary').replaceChildren(emptyMessage('Job comparison is unavailable for this analysis.'));
+      for (const id of ['jobComparisonCard', 'targetJobEvidence', 'jobConfirmations']) byId(id).hidden = true;
+      byId('recommendedRoles').replaceChildren();
+      return;
+    }
+    for (const id of ['jobComparisonCard', 'targetJobEvidence', 'jobConfirmations']) byId(id).hidden = false;
+    byId('jobsSummary').textContent = recommendations.length
+      ? 'Explore ' + recommendations.length + ' role checklists that use your reviewed skills.'
+      : 'Check your selected job against your reviewed skills.';
+
+    const source = target.source === 'uploaded' ? 'Your selected job description' : 'Your selected role checklist';
+    const summary = element('div', 'job-summary');
+    const heading = element('div', 'stack');
+    heading.append(
+      element('p', 'priority-kind', source),
+      element('h2', null, target.title),
+      element('p', 'job-status', assessmentText(target)),
+    );
+    const metrics = element('div');
+    metrics.append(
+      element('p', 'job-metric', coverageText(target)),
+      element('p', 'hint', requiredCount(target) + ' required skills covered'),
+    );
+    if (target.preferred_count) metrics.append(element('p', 'hint',
+      target.matched_preferred_count + ' of ' + target.preferred_count + ' preferred skills covered'));
+    summary.append(heading, metrics);
+    byId('selectedJobSummary').replaceChildren(
+      summary,
+      element('p', 'hint', target.eligibility_note || 'Confirm the full posting requirements before applying.'),
+      jobSearchLinks(target.title),
+    );
+
+    const cards = recommendations.map(profile => {
+      const card = element('article', 'card role-card');
+      const matched = records(profile.required_skills).filter(row => row.matched);
+      const missing = records(profile.required_skills).filter(row => !row.matched);
+      card.append(
+        element('p', 'priority-kind', 'Built-in role checklist'),
+        element('h3', null, profile.title),
+        element('p', 'job-metric', coverageText(profile)),
+        element('p', 'hint', requiredCount(profile) + ' required skills covered'),
+        element('p', null, 'Uses your ' + matched.slice(0, 4).map(row => displaySkill(row.skill)).join(', ') + ' skills.'),
+        element('p', 'hint', missing.length ? 'Gaps to review · ' + skillNames(missing) : 'All checklist skills covered.'),
+      );
+      const comparisons = {
+        higher: 'Higher required-skill coverage than your target',
+        same: 'Same required-skill coverage as your target',
+        lower: 'Lower required-skill coverage than your target',
+      };
+      if (comparisons[profile.fit_vs_selected]) card.append(element('p', 'hint', comparisons[profile.fit_vs_selected]));
+      const label = element('label', 'compare-control');
+      const checkbox = element('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = profile.profile_id;
+      checkbox.checked = comparedRoles.has(profile.profile_id);
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) comparedRoles.add(profile.profile_id);
+        else comparedRoles.delete(profile.profile_id);
+        renderJobComparison();
+        syncComparisonControls();
+      });
+      label.append(checkbox, document.createTextNode('Compare ' + profile.title));
+      card.append(label, jobSearchLinks(profile.title));
+      return card;
+    });
+    byId('recommendedRoles').replaceChildren(...(cards.length ? cards : [
+      emptyMessage('Review your resume skills to discover role checklists that share them.'),
+    ]));
+    renderJobComparison();
+    syncComparisonControls();
+    renderJobEvidence('jobRequiredEvidence', 'Required skills', target.required_skills);
+    renderJobEvidence('jobPreferredEvidence', 'Preferred skills', target.preferred_skills);
+    renderEligibilityChecks(target);
+  }
+
+  function assessmentText(profile) {
+    if (profile.status === 'requirements_covered') return 'All reviewed required skills are covered.';
+    if (profile.status === 'gaps_to_review') return 'Review the required skill gaps before deciding to apply.';
+    return 'Review the job requirements to assess your skill fit.';
+  }
+
+  function requiredCount(profile) {
+    return profile.matched_required_count + ' of ' + profile.required_count;
+  }
+
+  function coverageText(profile) {
+    return Number.isFinite(profile.required_coverage) ? profile.required_coverage + '%' : 'No required score';
+  }
+
+  function skillNames(rows) {
+    return rows.map(row => displaySkill(row.skill)).join(', ');
+  }
+
+  function jobSearchLinks(title) {
+    const links = element('div', 'job-links');
+    links.dataset.roleTitle = title;
+    updateJobSearchLinks(links);
+    return links;
+  }
+
+  function updateJobSearchLinks(container) {
+    const title = container.dataset.roleTitle;
+    const location = byId('jobLocation').value.trim();
+    const linkedin = new URL('https://www.linkedin.com/jobs/search/');
+    linkedin.search = new URLSearchParams({ keywords: title, ...(location ? { location } : {}) });
+    const indeed = new URL('https://www.indeed.com/jobs');
+    indeed.search = new URLSearchParams({ q: title, ...(location ? { l: location } : {}) });
+    container.replaceChildren(
+      externalLink('Find openings on LinkedIn', linkedin.href),
+      externalLink('Find openings on Indeed', indeed.href),
+    );
+  }
+
+  function refreshJobSearchLinks() {
+    for (const container of document.querySelectorAll('[data-role-title]')) updateJobSearchLinks(container);
+  }
+
+  function syncComparisonControls() {
+    for (const checkbox of byId('recommendedRoles').querySelectorAll('input')) {
+      checkbox.disabled = comparedRoles.size >= 2 && !checkbox.checked;
+    }
+  }
+
+  function scrollableJobTable(table, label) {
+    const wrapper = element('div', 'table-scroll');
+    wrapper.tabIndex = 0;
+    wrapper.setAttribute('role', 'region');
+    wrapper.setAttribute('aria-label', label);
+    wrapper.append(table);
+    return wrapper;
+  }
+
+  function renderJobComparison() {
+    if (!jobGuidance) return;
+    const profiles = [
+      jobGuidance.selected_job,
+      ...records(jobGuidance.recommended_roles).filter(profile => comparedRoles.has(profile.profile_id)),
+    ];
+    const table = element('table', 'job-table comparison-table');
+    table.append(element('caption', null, 'Reviewed skill fit for your target and selected role checklists'));
+    const head = element('thead');
+    const titles = element('tr');
+    const label = element('th', null, 'Comparison');
+    label.scope = 'col';
+    titles.append(label);
+    for (const [index, profile] of profiles.entries()) {
+      const title = element('th');
+      title.scope = 'col';
+      title.append(
+        element('p', null, profile.title),
+        element('p', 'hint', index === 0 ? 'Your target' : 'Role checklist'),
+      );
+      titles.append(title);
+    }
+    head.append(titles);
+    const body = element('tbody');
+    const rows = [
+      ['Required coverage', profile => {
+        const cell = element('td');
+        cell.append(
+          element('p', null, coverageText(profile)),
+          element('p', 'hint', requiredCount(profile) + ' covered'),
+        );
+        return cell;
+      }],
+      ['Matched required skills', profile => element('td', null,
+        skillNames(records(profile.required_skills).filter(row => row.matched)) || 'None confirmed')],
+      ['Required gaps', profile => element('td', null,
+        profile.required_count
+          ? skillNames(records(profile.required_skills).filter(row => !row.matched)) || 'No gaps in listed required skills'
+          : 'No required skills listed')],
+      ['Preferred skills', profile => {
+        const cell = element('td');
+        if (!profile.preferred_count) return element('td', null, 'No preferred skills listed');
+        const missing = skillNames(records(profile.preferred_skills).filter(row => !row.matched));
+        cell.append(element('p', null, profile.matched_preferred_count + ' of ' + profile.preferred_count + ' covered'));
+        if (missing) cell.append(element('p', 'hint', 'Gaps · ' + missing));
+        return cell;
+      }],
+      ['Experience and other requirements', profile => element('td', null,
+        profile.source === 'role_template'
+          ? 'Confirm against each opening.'
+          : records(profile.eligibility_checks).length
+            ? records(profile.eligibility_checks).length + ' posting requirements to confirm below.'
+            : 'Confirm against the full posting.')],
+      ['Search openings', profile => {
+        const cell = element('td');
+        cell.append(jobSearchLinks(profile.title));
+        return cell;
+      }],
+    ];
+    for (const [heading, renderCell] of rows) {
+      const row = element('tr');
+      const name = element('th', null, heading);
+      name.scope = 'row';
+      row.append(name, ...profiles.map(renderCell));
+      body.append(row);
+    }
+    table.append(head, body);
+    byId('jobComparison').replaceChildren(scrollableJobTable(table, 'Scroll to compare selected roles'));
+  }
+
+  function resumeEvidenceText(row) {
+    if (row.resume_source === 'user_confirmed') return 'Confirmed during skill review · No extracted line';
+    if (row.resume_source === 'excluded') return 'Excluded during skill review';
+    if (row.resume_source === 'negated') return 'Resume explicitly states a gap';
+    return row.matched ? 'Resume evidence' : 'No supporting line found in the resume';
+  }
+
+  function renderJobEvidence(id, title, values) {
+    const rows = records(values);
+    const container = byId(id);
+    container.replaceChildren(element('h3', null, title));
+    if (!rows.length) {
+      container.append(emptyMessage('No ' + title.toLowerCase() + ' listed in this comparison.'));
+      return;
+    }
+    const table = element('table', 'job-table evidence-table');
+    table.append(element('caption', null, title + ' in your selected target'));
+    const head = element('thead');
+    const headers = element('tr');
+    for (const text of ['Job requirement', 'Your reviewed resume', 'Skill fit']) {
+      const th = element('th', null, text);
+      th.scope = 'col';
+      headers.append(th);
+    }
+    head.append(headers);
+    const body = element('tbody');
+    for (const skill of rows) {
+      const row = element('tr');
+      const requirement = element('th');
+      requirement.scope = 'row';
+      requirement.append(element('p', null, displaySkill(skill.skill)));
+      if (skill.requirement_line) {
+        requirement.append(evidenceQuote('requirements', skill.requirement_line));
+        if (skill.requirement_source === 'user_confirmed') {
+          requirement.append(element('p', 'hint', 'Classification confirmed during review'));
+        }
+      }
+      else requirement.append(element('p', 'hint', skill.requirement_source === 'role_template' ? 'Role checklist' : 'Selected during skill review'));
+      const resume = element('td');
+      resume.append(element('p', 'hint', resumeEvidenceText(skill)));
+      if (skill.resume_line) resume.append(element('blockquote', null, skill.resume_line));
+      row.append(requirement, resume, element('td', null, skill.matched ? 'Covered' : 'Gap to review'));
+      body.append(row);
+    }
+    table.append(head, body);
+    container.append(scrollableJobTable(table, 'Scroll to read ' + title.toLowerCase() + ' and resume evidence'));
+  }
+
+  function renderEligibilityChecks(target) {
+    const requirements = records(target.eligibility_checks);
+    byId('jobEligibilityNote').textContent = requirements.length
+      ? 'Check the posting requirements below against your background.'
+      : 'Check experience, qualifications, location, and work authorization in the full posting.';
+    const labels = {
+      experience: 'Experience',
+      qualification: 'Qualifications',
+      licence: 'Licences and certifications',
+      location: 'Location and work arrangement',
+      work_authorization: 'Work authorization',
+    };
+    const checks = requirements.map(check => {
+      const row = element('div', 'confirmation-row');
+      row.append(
+        element('h3', null, labels[check.category] || 'Posting requirement'),
+        evidenceQuote('requirements', check.requirement_line),
+      );
+      const choice = element('label', 'confirmation-choice');
+      const checkbox = element('input');
+      checkbox.type = 'checkbox';
+      choice.append(checkbox, document.createTextNode('I checked this requirement against my background'));
+      row.append(choice);
+      checkbox.setAttribute('aria-label', 'I checked ' + check.requirement_line);
+      return row;
+    });
+    byId('eligibilityChecks').replaceChildren(...checks);
+    if (checks.length) byId('eligibilityChecks').append(element('p', 'hint', 'Your confirmations stay in this view until the next analysis.'));
   }
 
   function renderPriorityGaps(data, steps) {

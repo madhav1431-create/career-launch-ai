@@ -9,6 +9,8 @@ def create_state():
         "jd_skills": [],
         "required_skills": [],
         "preferred_skills": [],
+        "original_required_skills": [],
+        "original_preferred_skills": [],
         "requirement_evidence": {},
         "jd_source": "",
         "target_role": "",
@@ -28,6 +30,7 @@ def create_state():
         "agent_logs": [],
         "ai_enabled": False,
         "review_applied": False,
+        "job_guidance": {"selected_job": {}, "recommended_roles": []},
         "hiring_simulation": {},
         "risk_assessment": {
             "high_risks": [],
