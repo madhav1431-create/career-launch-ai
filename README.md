@@ -6,6 +6,8 @@ CareerLaunch AI compares your resume with a job description, explains skill gaps
 
 [**Open CareerLaunch AI**](https://madhav1431-create.github.io/career-launch-ai/) and upload your resume and job description on the first screen. Your files stay in your browser on the public site. To explore without files, select **View sample report**.
 
+[**Get the CareerLaunch AI skill on Agensi**](https://www.agensi.io/skills/careerlaunch-ai-resume-match-and-skill-gap-analysis) to review your resume and practice role-specific interview questions with your AI agent.
+
 ![Home screen with the resume and job description upload areas](screenshots/uploads.png)
 
 ## Try the dashboard
